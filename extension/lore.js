@@ -17,6 +17,7 @@ async function openReader() {
 
 if (mbox) {
   const button = document.createElement("button");
+  button.style.cssText = "position: fixed; top: 8px; right: 8px; padding: 12px";
   const label = "Read this thread";
   button.textContent = label;
   const open = async () => {
