@@ -3,6 +3,7 @@ const FILE_HEADER =
   /^(?:index|old mode|new mode|deleted file|new file|(?:dis)?similarity index|rename|copy|Binary files|---|\+\+\+) /;
 const LIST_ITEM = /^(?:[-*+•]|\d+[.)]|\[\d+\]) /;
 const INDENTED_ITEM = /^\s+(?:[-•]|\d+[.)]) /;
+export const ADDRESS = /(https?:\/\/(?:[^\s<>"()]|\([^\s<>"()]*\))*(?:\([^\s<>"()]*\)|[^\s<>"'.,;:!?()\]}]))/;
 const CODE_LINE = /^(?:\+(?!\w)|@@ |diff --git |-[\t ]{2,}|-\t|\[ *\d+\.\d+\] )/;
 const TRAILER = /^([A-Z][\w-]*): (\S.*)$/;
 const COMMIT_TRAILER = /^(?:[A-Z][\w-]*-by|Fixes|Link|Closes|Cc): \S/i;

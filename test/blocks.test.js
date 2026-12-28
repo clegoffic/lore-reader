@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstWords, splitBlocks } from "../extension/blocks.js";
+import { ADDRESS, firstWords, splitBlocks } from "../extension/blocks.js";
 
 const split = (text) => splitBlocks(text.split("\n"));
 
@@ -108,6 +108,20 @@ test("keeps a note in the prose", () => {
   assert.deepEqual(split("Note: this is not a trailer"), [
     { type: "prose", text: "Note: this is not a trailer" },
   ]);
+});
+
+test("leaves the punctuation out of an address", () => {
+  assert.deepEqual("See (https://example.org/a.html#b), or <http://example.org/>.".split(ADDRESS), [
+    "See (",
+    "https://example.org/a.html#b",
+    "), or <",
+    "http://example.org/",
+    ">.",
+  ]);
+});
+
+test("keeps the closing parenthesis that belongs to an address", () => {
+  assert.equal("(https://example.org/C_(x))".split(ADDRESS)[1], "https://example.org/C_(x)");
 });
 
 test("reads an indented list as prose", () => {

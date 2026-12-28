@@ -1,4 +1,4 @@
-import { firstWords, splitBlocks } from "./blocks.js";
+import { ADDRESS, firstWords, splitBlocks } from "./blocks.js";
 import { highlightHunk } from "./highlight.js";
 import { parseThread, quotedPath } from "./thread.js";
 
@@ -63,6 +63,16 @@ function quotedCodeElement(lines, message) {
   return element;
 }
 
+function linkElement(address) {
+  const element = document.createElement("a");
+  element.href = address;
+  element.textContent = address;
+  if (LORE_HOSTS.includes(element.hostname)) {
+    element.hash = element.hash.replace(/^#?/, "lore-reader:");
+  }
+  return element;
+}
+
 function trailerNodes(value) {
   const [, hash, title] = value.match(/^([0-9a-f]{8,40}) (.*)$/) ?? [];
   if (hash) {
@@ -70,14 +80,10 @@ function trailerNodes(value) {
     element.textContent = hash.slice(0, 12);
     return [element, ` ${title}`];
   }
-  const [, protocol, address, rest] = value.match(/^(https?:\/\/)(\S+)(.*)$/) ?? [];
+  const [, address, rest] = value.match(/^(https?:\/\/\S+)(.*)$/) ?? [];
   if (address) {
-    const element = document.createElement("a");
-    element.href = protocol + address;
-    element.textContent = address;
-    if (LORE_HOSTS.includes(element.hostname)) {
-      element.hash = element.hash.replace(/^#?/, "lore-reader:");
-    }
+    const element = linkElement(address);
+    element.textContent = address.replace(/^https?:\/\//, "");
     return [element, rest];
   }
   return [value.replace(/^"?([^"<]+?)"? <\S+@\S+>/, "$1")];
@@ -125,7 +131,8 @@ function blockElement(block, message) {
   }
   const element = document.createElement(block.type === "code" ? "pre" : "p");
   element.className = block.type;
-  element.textContent = block.text ?? block.lines.join("\n");
+  const parts = (block.text ?? block.lines.join("\n")).split(ADDRESS);
+  element.append(...parts.map((part, i) => (i % 2 ? linkElement(part) : part)));
   return element;
 }
 
