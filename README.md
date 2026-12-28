@@ -12,15 +12,26 @@ comfortably, on Linux and on Android.
 There is no server. The lore page downloads its own thread, and the extension
 keeps the last 50 threads in the browser.
 
-## Run
+## Install
 
-The extension is not signed yet, so Firefox only loads it for one session. It
-needs Firefox 142 or later, and Node.js to fetch the libraries:
+Download the `.xpi` file of the
+[last release](https://github.com/clegoffic/lore-reader/releases/latest). It is
+signed by Mozilla and needs Firefox 142 or later.
+
+- On a PC, open "Add-ons and themes", then the gear menu and "Install Add-on
+  From File".
+- On Android, open "About Firefox" in the settings and tap the logo five times.
+  "Install extension from file" then shows up in the settings.
+
+Open a thread on lore and press "Read this thread". Firefox looks for new
+versions by itself.
+
+## Run from the source
+
+Node.js fetches the libraries, then web-ext loads the extension for one session:
 
     npm ci
     npx web-ext run -s extension -u https://lore.kernel.org/linux-iio/
-
-Open a thread and press "Read this thread".
 
 On Android, enable USB debugging on the phone and "Remote debugging via USB" in
 the settings of Firefox, then:
@@ -40,6 +51,14 @@ the settings of Firefox, then:
 ## Test
 
     npm test
+
+## Release
+
+1. Raise the version in `extension/manifest.json`.
+2. Sign it with `npx web-ext sign -s extension --channel unlisted`.
+3. Create the GitHub release with the signed file.
+4. Add the version and the address of the file to `updates.json`. Firefox
+   updates from this moment.
 
 ## License
 
