@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Lore reader",
+  "version": "0.1.0",
+  "description": "Read lore.kernel.org threads comfortably on a phone or a PC.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "@lore-reader",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    },
+    "gecko_android": {}
+  },
+  "background": { "scripts": ["background.js"] },
+  "content_scripts": [
+    { "matches": ["https://lore.kernel.org/*"], "js": ["lore.js"] }
+  ]
+}
