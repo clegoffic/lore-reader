@@ -84,6 +84,16 @@ function reflow(lines) {
   });
 }
 
+export function firstWords(blocks) {
+  const own = blocks.filter(
+    ({ type, text }, i) =>
+      type === "prose" && !(text.endsWith(":") && blocks[i + 1]?.type === "quote"),
+  );
+  const lines = own.flatMap(({ text }) => text.split("\n"));
+  const greeting = /^(?:hi|hello|hey|dear)\b.{0,40}$/i;
+  return lines.find((line) => /\p{L}/u.test(line) && !greeting.test(line)) ?? "";
+}
+
 export function splitBlocks(lines, depth = 0) {
   const quoted = depth > 0;
   const blocks = [];

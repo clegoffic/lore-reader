@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { splitBlocks } from "../extension/blocks.js";
+import { firstWords, splitBlocks } from "../extension/blocks.js";
 
 const split = (text) => splitBlocks(text.split("\n"));
 
@@ -70,6 +70,18 @@ test("sets the signature apart", () => {
     { type: "prose", text: "Thanks" },
     { type: "signature", text: "Jean" },
   ]);
+});
+
+test("finds the first words that a reply adds", () => {
+  const reply = split(`On Tue, 22 Dec 2026, Maëlle Kervran wrote:
+> +	int a;
+
+Hi Maëlle,
+
+...
+
+This looks good.`);
+  assert.equal(firstWords(reply), "This looks good.");
 });
 
 test("reads an indented list as prose", () => {
