@@ -40,3 +40,8 @@ the settings of Firefox, then:
 ## Test
 
     npm test
+
+## License
+
+MIT. The libraries keep their own licenses: MIT-0 for postal-mime and BSD
+3-Clause for highlight.js.

@@ -1,6 +1,7 @@
 {
   "name": "lore-reader",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "postinstall": "node scripts/copy-libs.js",
