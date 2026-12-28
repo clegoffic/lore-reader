@@ -4,9 +4,11 @@ const FILE_HEADER =
 const LIST_ITEM = /^(?:[-*+•]|\d+[.)]|\[\d+\]) /;
 const INDENTED_ITEM = /^\s+(?:[-•]|\d+[.)]) /;
 const CODE_LINE = /^(?:\+(?!\w)|@@ |diff --git |-[\t ]{2,}|-\t|\[ *\d+\.\d+\] )/;
-const TRAILER = /^[A-Z][\w-]*: /;
+const TRAILER = /^([A-Z][\w-]*): (\S.*)$/;
+const COMMIT_TRAILER = /^(?:[A-Z][\w-]*-by|Fixes|Link|Closes|Cc): \S/i;
 const ROBOT_ERROR = /^>> (?:\S+:\d+:|ERROR: |[\w.-]+: error: )/;
 const MAX_QUOTE_DEPTH = 20;
+const TOOL_LINE = /^(?:base-commit|change-id|prerequisite-[\w-]+): \S/;
 
 function takeHunk(lines, start) {
   const [, before = 1, after = 1] = lines[start].match(HUNK);
@@ -54,6 +56,12 @@ function startsFile(lines, i) {
   );
 }
 
+function isTrailers(lines) {
+  return (
+    lines.every((line) => TRAILER.test(line)) && lines.some((line) => COMMIT_TRAILER.test(line))
+  );
+}
+
 function isRemovedCode(lines) {
   return (
     lines.every((line) => /^-(?:\S|$)/.test(line)) &&
@@ -91,7 +99,11 @@ export function firstWords(blocks) {
   );
   const lines = own.flatMap(({ text }) => text.split("\n"));
   const greeting = /^(?:hi|hello|hey|dear)\b.{0,40}$/i;
-  return lines.find((line) => /\p{L}/u.test(line) && !greeting.test(line)) ?? "";
+  return (
+    lines.find((line) => /\p{L}/u.test(line) && !greeting.test(line)) ??
+    blocks.find(({ type }) => type === "trailers")?.trailers[0].key ??
+    ""
+  );
 }
 
 export function splitBlocks(lines, depth = 0) {
@@ -121,7 +133,15 @@ export function splitBlocks(lines, depth = 0) {
       do i++;
       while (i < lines.length && !endsParagraph(lines, i, quoted));
       const paragraph = lines.slice(start, i);
-      if (!isCode(paragraph, quoted)) {
+      if (paragraph.every((line) => TOOL_LINE.test(line))) {
+        blocks.push({ type: "tools", lines: paragraph });
+      } else if (isTrailers(paragraph)) {
+        const trailers = paragraph.map((line) => {
+          const [, key, value] = line.match(TRAILER);
+          return { key, value };
+        });
+        blocks.push({ type: "trailers", trailers });
+      } else if (!isCode(paragraph, quoted)) {
         blocks.push({ type: "prose", text: reflow(paragraph) });
       } else if (blocks.at(-1)?.type === "code") {
         const code = blocks.at(-1);
@@ -139,6 +159,7 @@ function endsParagraph(lines, i, quoted) {
     lines[i].trim() === "" ||
     startsQuote(lines[i]) ||
     lines[i] === "---" ||
+    (COMMIT_TRAILER.test(lines[i]) && !TRAILER.test(lines[i - 1])) ||
     (!quoted && (lines[i] === "-- " || startsFile(lines, i)))
   );
 }

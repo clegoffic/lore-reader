@@ -16,11 +16,9 @@ Tomas`);
   );
 });
 
-test("keeps list items and trailers on their own line", () => {
+test("keeps list items on their own line", () => {
   const items = `- The first item of this list is long enough to fill the line
-- the second one
-Reviewed-by: Someone With A Long Name <someone.long@example.org>
-Signed-off-by: Maëlle Kervran <m@example.org>`;
+- the second one`;
   assert.deepEqual(split(items), [{ type: "prose", text: items }]);
 });
 
@@ -82,6 +80,34 @@ Hi Maëlle,
 
 This looks good.`);
   assert.equal(firstWords(reply), "This looks good.");
+});
+
+test("sets the trailers and the lines for tools apart", () => {
+  assert.deepEqual(
+    split(`Thanks!
+Reviewed-by: Tomas <t@example.org>
+Signed-off-by: Maëlle <m@example.org>
+
+base-commit: 742bc5bf1c12
+change-id: 20261224-topic`),
+    [
+      { type: "prose", text: "Thanks!" },
+      {
+        type: "trailers",
+        trailers: [
+          { key: "Reviewed-by", value: "Tomas <t@example.org>" },
+          { key: "Signed-off-by", value: "Maëlle <m@example.org>" },
+        ],
+      },
+      { type: "tools", lines: ["base-commit: 742bc5bf1c12", "change-id: 20261224-topic"] },
+    ],
+  );
+});
+
+test("keeps a note in the prose", () => {
+  assert.deepEqual(split("Note: this is not a trailer"), [
+    { type: "prose", text: "Note: this is not a trailer" },
+  ]);
 });
 
 test("reads an indented list as prose", () => {

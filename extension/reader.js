@@ -62,7 +62,50 @@ function quotedCodeElement(lines, message) {
   return element;
 }
 
+function trailerNodes(value) {
+  const [, hash, title] = value.match(/^([0-9a-f]{8,40}) (.*)$/) ?? [];
+  if (hash) {
+    const element = document.createElement("code");
+    element.textContent = hash.slice(0, 12);
+    return [element, ` ${title}`];
+  }
+  const [, protocol, address, rest] = value.match(/^(https?:\/\/)(\S+)(.*)$/) ?? [];
+  if (address) {
+    const element = document.createElement("a");
+    element.href = protocol + address;
+    element.textContent = address;
+    return [element, rest];
+  }
+  return [value.replace(/^"?([^"<]+?)"? <\S+@\S+>/, "$1")];
+}
+
+function trailersElement(trailers) {
+  const list = document.createElement("dl");
+  trailers.forEach(({ key, value }, i) => {
+    if (key !== trailers[i - 1]?.key) {
+      const term = document.createElement("dt");
+      term.textContent = key;
+      list.append(term);
+    }
+    const detail = document.createElement("dd");
+    detail.append(...trailerNodes(value));
+    list.append(detail);
+  });
+  return list;
+}
+
+function toolsElement(lines) {
+  const element = fromTemplate("tools");
+  const [key, value] = lines[0].split(": ");
+  element.querySelector("summary").textContent =
+    key === "base-commit" ? `base ${value.slice(0, 12)}` : key;
+  element.querySelector("pre").textContent = lines.join("\n");
+  return element;
+}
+
 function blockElement(block, message) {
+  if (block.type === "trailers") return trailersElement(block.trailers);
+  if (block.type === "tools") return toolsElement(block.lines);
   if (block.type === "file") return fileElement(block);
   if (block.type === "separator") return document.createElement("hr");
   if (block.type === "quote") {
