@@ -1,4 +1,5 @@
 import { splitBlocks } from "./blocks.js";
+import { highlightHunk } from "./highlight.js";
 import { parseThread } from "./thread.js";
 
 const LINE_CLASS = { "+": "add", "-": "del" };
@@ -15,14 +16,23 @@ function fromTemplate(id) {
   return document.getElementById(id).content.firstElementChild.cloneNode(true);
 }
 
-function hunkElement({ header, lines }) {
+function hunkElement({ header, lines }, path) {
+  const rows = highlightHunk(lines, path);
   const element = fromTemplate("hunk");
   element.querySelector("summary").textContent = header;
   element.querySelector(".lines").append(
-    ...lines.map((line) => {
+    ...lines.map((line, i) => {
       const row = document.createElement("div");
       row.className = LINE_CLASS[line[0]] ?? "";
-      row.textContent = line.slice(1);
+      row.append(
+        ...rows[i].map(({ text, role }) => {
+          if (!role) return text;
+          const token = document.createElement("span");
+          token.className = role;
+          token.textContent = text;
+          return token;
+        }),
+      );
       return row;
     }),
   );
@@ -35,7 +45,7 @@ function fileElement({ path, hunks }) {
   element.querySelector(".path").textContent = path;
   element.querySelector(".added").textContent = `+${signs.filter((sign) => sign === "+").length}`;
   element.querySelector(".removed").textContent = `−${signs.filter((sign) => sign === "-").length}`;
-  element.append(...hunks.map(hunkElement));
+  element.append(...hunks.map((hunk) => hunkElement(hunk, path)));
   return element;
 }
 

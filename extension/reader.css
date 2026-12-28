@@ -9,6 +9,9 @@
   --add-ink: light-dark(#0d4a24, #b9f0cb);
   --del: light-dark(#fdeae5, #3d201b);
   --del-ink: light-dark(#8a2412, #ffcbbd);
+  --keyword: light-dark(#0a4c9e, #8fbcff);
+  --string: light-dark(#7a4700, #e8bd6a);
+  --directive: light-dark(#7a2a8c, #dcaaf0);
 }
 
 body {
@@ -180,4 +183,20 @@ blockquote > :last-child {
 .del::before {
   content: "−";
   color: var(--del-ink);
+}
+
+.keyword {
+  color: var(--keyword);
+}
+
+.string {
+  color: var(--string);
+}
+
+.comment {
+  color: var(--muted);
+}
+
+.directive {
+  color: var(--directive);
 }
