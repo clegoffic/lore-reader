@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseThread } from "../extension/thread.js";
+import { parseThread, quotedPath } from "../extension/thread.js";
 
 const latin1 = (text) => Uint8Array.from(text, (c) => c.charCodeAt(0));
 
@@ -100,6 +100,14 @@ References: ${ancestors.map((name) => `<${name}>`).join(" ")}
       ["<loop-a>", 1],
     ],
   );
+});
+
+test("finds the file of a quoted line in the messages above", () => {
+  const file = (path, line) => ({ type: "file", path, hunks: [{ header: "@@", lines: [line] }] });
+  const patch = { blocks: [file("a.c", "+\tint a;"), file("b.c", "+\tint b;")] };
+  const reply = { blocks: [], parent: { blocks: [], parent: patch } };
+  assert.equal(quotedPath(["+", "+\tint b;"], reply), "b.c");
+  assert.equal(quotedPath(["+\tint c;"], reply), undefined);
 });
 
 test("uses the date of reception when the date is unreadable", async () => {

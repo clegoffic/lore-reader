@@ -76,6 +76,17 @@ function orderByReplies(messages) {
   return repliesTo(undefined, 0);
 }
 
+export function quotedPath(lines, message) {
+  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a));
+  for (let { parent } = message; parent; { parent } = parent) {
+    const file = parent.blocks.find(
+      ({ type, hunks }) =>
+        type === "file" && hunks.some(({ header, lines }) => [header, ...lines].includes(longest)),
+    );
+    if (file) return file.path;
+  }
+}
+
 export async function parseThread(mbox) {
   return orderByReplies(await Promise.all(splitMbox(mbox).map(parseMessage)));
 }

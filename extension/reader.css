@@ -216,6 +216,11 @@ blockquote > :last-child {
   tab-size: 8;
 }
 
+.quoted {
+  color: var(--ink);
+  opacity: 0.88;
+}
+
 .code,
 .scroll {
   overflow-x: auto;

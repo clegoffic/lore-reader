@@ -1,6 +1,6 @@
 import { firstWords, splitBlocks } from "./blocks.js";
 import { highlightHunk } from "./highlight.js";
-import { parseThread } from "./thread.js";
+import { parseThread, quotedPath } from "./thread.js";
 
 const LINE_CLASS = { "+": "add", "-": "del" };
 
@@ -16,6 +16,16 @@ function fromTemplate(id) {
   return document.getElementById(id).content.firstElementChild.cloneNode(true);
 }
 
+function tokenNodes(tokens) {
+  return tokens.map(({ text, role }) => {
+    if (!role) return text;
+    const element = document.createElement("span");
+    element.className = role;
+    element.textContent = text;
+    return element;
+  });
+}
+
 function hunkElement({ header, lines }, path) {
   const rows = highlightHunk(lines, path);
   const element = fromTemplate("hunk");
@@ -24,15 +34,7 @@ function hunkElement({ header, lines }, path) {
     ...lines.map((line, i) => {
       const row = document.createElement("div");
       row.className = LINE_CLASS[line[0]] ?? "";
-      row.append(
-        ...rows[i].map(({ text, role }) => {
-          if (!role) return text;
-          const token = document.createElement("span");
-          token.className = role;
-          token.textContent = text;
-          return token;
-        }),
-      );
+      row.append(...tokenNodes(rows[i]));
       return row;
     }),
   );
@@ -49,12 +51,29 @@ function fileElement({ path, hunks }) {
   return element;
 }
 
-function blockElement(block) {
+function quotedCodeElement(lines, message) {
+  const element = document.createElement("pre");
+  element.className = "code quoted";
+  const rows = highlightHunk(lines, quotedPath(lines, message));
+  lines.forEach((line, i) => {
+    const sign = /^[ +-]/.test(line) ? line[0] : "";
+    element.append(sign, ...tokenNodes(rows[i]), "\n");
+  });
+  return element;
+}
+
+function blockElement(block, message) {
   if (block.type === "file") return fileElement(block);
   if (block.type === "separator") return document.createElement("hr");
   if (block.type === "quote") {
     const element = document.createElement("blockquote");
-    element.append(...block.blocks.map(blockElement));
+    element.append(
+      ...block.blocks.map((inner) =>
+        inner.type === "code"
+          ? quotedCodeElement(inner.lines, message)
+          : blockElement(inner, message),
+      ),
+    );
     return element;
   }
   const element = document.createElement(block.type === "code" ? "pre" : "p");
@@ -78,7 +97,8 @@ function planRow(message) {
   return row;
 }
 
-function messageElement({ id, author, date, parent, blocks }) {
+function messageElement(message) {
+  const { id, author, date, parent, blocks } = message;
   const element = fromTemplate("message");
   element.id = id;
   element.querySelector(".author").textContent = author;
@@ -90,7 +110,7 @@ function messageElement({ id, author, date, parent, blocks }) {
   } else {
     link.remove();
   }
-  element.querySelector(".body").append(...blocks.map(blockElement));
+  element.querySelector(".body").append(...blocks.map((block) => blockElement(block, message)));
   return element;
 }
 

@@ -65,13 +65,14 @@ function highlightLines(lines, language) {
 
 export function highlightHunk(lines, path) {
   const language = LANGUAGES.find(([pattern]) => pattern.test(path))?.[1];
-  if (!language) return lines.map((line) => [{ text: line.slice(1) }]);
+  const isCode = (line) => /^(?:[ +-]|$)/.test(line);
+  if (!language) return lines.map((line) => [{ text: isCode(line) ? line.slice(1) : line }]);
   const [before, after] = ["+", "-"].map((other) => {
-    const side = lines.filter((line) => line[0] !== other && line[0] !== "\\");
+    const side = lines.filter((line) => line[0] !== other && isCode(line));
     return highlightLines(side.map((line) => line.slice(1)), language).values();
   });
   return lines.map((line) => {
-    if (line[0] === "\\") return [{ text: line.slice(1) }];
+    if (!isCode(line)) return [{ text: line }];
     const old = line[0] === "+" ? undefined : before.next().value;
     return line[0] === "-" ? old : after.next().value;
   });
