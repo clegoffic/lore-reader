@@ -123,6 +123,7 @@ blockquote > :last-child {
 .code,
 .scroll {
   overflow-x: auto;
+  padding-bottom: 8px;
 }
 
 .file {
