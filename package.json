@@ -1,0 +1,12 @@
+{
+  "name": "lore-reader",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/copy-libs.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "postal-mime": "4.2.1"
+  }
+}
