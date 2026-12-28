@@ -5,7 +5,7 @@ comfortably, on Linux and on Android.
 
 - Prose flows to the width of the screen, code keeps its lines.
 - Patches are colored and fold by file and by hunk.
-- The plan of the thread shows who answers whom. On a wide screen it stays
+- The outline of the thread shows who answers whom. On a wide screen it stays
   beside the messages.
 - Links to lore open in the reader.
 
@@ -23,8 +23,29 @@ signed by Mozilla and needs Firefox 142 or later.
 - On Android, open "About Firefox" in the settings and tap the logo five times.
   "Install extension from file" then shows up in the settings.
 
-Open a thread on lore and press "Read this thread". Firefox looks for new
-versions by itself.
+Firefox looks for new versions by itself.
+
+## How to use
+
+1. Open a thread or a message on [lore.kernel.org](https://lore.kernel.org).
+2. Press "Read this thread" at the top right. The thread opens in the reader.
+3. Move with the arrows at the bottom, or with the keys below.
+
+In the reader:
+
+- The button at the bottom left opens the outline. Choose a message there to
+  jump to it. On a wide screen the outline is always visible.
+- Press the header of a message, a file or a hunk to fold it.
+- Press the `↳` line at the top of a reply to go to the message it answers.
+- "Display", at the top of the outline, sets the text size, the theme and the
+  wrapping of long code lines.
+- "View on lore" goes back to the original page.
+
+| Key | Action |
+|---|---|
+| `j`, `k` | next, previous message |
+| `p` | parent message |
+| `o` | fold or unfold the message |
 
 ## Run from the source
 
@@ -39,14 +60,6 @@ the settings of Firefox, then:
     adb devices
     npx web-ext run -s extension -t firefox-android \
         --adb-device <device> --firefox-apk org.mozilla.firefox
-
-## Keys
-
-| Key | Action |
-|---|---|
-| `j`, `k` | next, previous message |
-| `p` | parent message |
-| `o` | fold or unfold the message |
 
 ## Test
 
