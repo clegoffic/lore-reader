@@ -5,6 +5,7 @@
   --muted: light-dark(#55625f, #a3b3ae);
   --line: light-dark(#d9dfdc, #2d3a37);
   --link: light-dark(#0b5f66, #83d3d6);
+  --current: light-dark(#f2f3ee, #1c2524);
   --add: light-dark(#e6f6e9, #12302a);
   --add-ink: light-dark(#0d4a24, #b9f0cb);
   --del: light-dark(#fdeae5, #3d201b);
@@ -57,6 +58,101 @@ summary::before {
 
 [open] > summary::before {
   rotate: 90deg;
+}
+
+nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 64px;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+}
+
+nav button:disabled {
+  opacity: 0.4;
+}
+
+#open-plan {
+  margin-right: auto;
+}
+
+svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100ch;
+  max-height: 78dvh;
+  margin: auto auto 0;
+  padding: 8px 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+dialog a {
+  display: block;
+  padding: 6px 16px 6px calc(16px + 16px * var(--depth));
+  color: inherit;
+  text-decoration: none;
+}
+
+dialog a[aria-current] {
+  background: var(--current);
+}
+
+.who {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gist {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parent {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: -8px;
+  font-size: 14px;
+  text-decoration: none;
 }
 
 .message {

@@ -1,4 +1,4 @@
-import { splitBlocks } from "./blocks.js";
+import { firstWords, splitBlocks } from "./blocks.js";
 import { highlightHunk } from "./highlight.js";
 import { parseThread } from "./thread.js";
 
@@ -63,11 +63,33 @@ function blockElement(block) {
   return element;
 }
 
-function messageElement({ author, date, texts }) {
-  const blocks = texts.flatMap((text) => splitBlocks(text.split("\n")));
+function linkTo({ id }) {
+  return `#${encodeURIComponent(id)}`;
+}
+
+function planRow(message) {
+  const row = fromTemplate("plan-row");
+  const { author, date, subject, blocks, depth } = message;
+  row.href = linkTo(message);
+  row.style.setProperty("--depth", Math.min(depth, 6));
+  row.querySelector(".author").textContent = author;
+  row.querySelector("time").textContent = dateFormat.format(date);
+  row.querySelector(".gist").textContent = /^re:/i.test(subject) ? firstWords(blocks) : subject;
+  return row;
+}
+
+function messageElement({ id, author, date, parent, blocks }) {
   const element = fromTemplate("message");
+  element.id = id;
   element.querySelector(".author").textContent = author;
   element.querySelector("time").textContent = dateFormat.format(date);
+  const link = element.querySelector(".parent");
+  if (parent) {
+    link.href = linkTo(parent);
+    link.textContent = `↳ ${parent.author}, ${dateFormat.format(parent.date)}`;
+  } else {
+    link.remove();
+  }
   element.querySelector(".body").append(...blocks.map(blockElement));
   return element;
 }
@@ -78,7 +100,57 @@ document.getElementById("lore").href = thread;
 const { [thread]: mbox } = await browser.storage.local.get(thread);
 const stream = new Blob([mbox]).stream().pipeThrough(new DecompressionStream("gzip"));
 const messages = await parseThread(await new Response(stream).bytes());
+for (const message of messages) {
+  message.blocks = message.texts.flatMap((text) => splitBlocks(text.split("\n")));
+}
 
 document.title = messages[0].subject;
 document.getElementById("subject").textContent = messages[0].subject;
-document.getElementById("messages").append(...messages.map(messageElement));
+const elements = messages.map(messageElement);
+document.getElementById("messages").append(...elements);
+
+const plan = document.getElementById("plan");
+const rows = messages.map(planRow);
+plan.append(...rows);
+
+const previous = document.getElementById("previous");
+const next = document.getElementById("next");
+let current = 0;
+
+function showPosition() {
+  const top = document.querySelector(".message > summary").offsetHeight;
+  current = Math.max(
+    0,
+    elements.findLastIndex((element) => element.getBoundingClientRect().top <= top),
+  );
+  document.getElementById("position").textContent = `${current + 1}/${messages.length}`;
+  previous.disabled = current === 0;
+  next.disabled = current === messages.length - 1;
+}
+
+function show(element) {
+  element.open = true;
+  element.scrollIntoView();
+}
+
+function showLinked() {
+  const element = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (element) show(element);
+}
+
+document.getElementById("open-plan").addEventListener("click", () => {
+  rows.forEach((row, i) => row.toggleAttribute("aria-current", i === current));
+  plan.showModal();
+  rows[current].scrollIntoView({ block: "center" });
+});
+plan.addEventListener("click", () => plan.close());
+previous.addEventListener("click", () => show(elements[current - 1]));
+next.addEventListener("click", () => show(elements[current + 1]));
+addEventListener("scroll", showPosition, { passive: true });
+addEventListener("hashchange", showLinked);
+addEventListener("click", ({ target }) => {
+  if (target.closest('a[href^="#"]')?.hash === location.hash) showLinked();
+});
+
+showPosition();
+showLinked();

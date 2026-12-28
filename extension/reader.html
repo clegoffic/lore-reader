@@ -13,10 +13,26 @@
 <h1 id="subject"></h1>
 </header>
 <main id="messages"></main>
+<nav>
+<button id="open-plan" aria-label="Thread outline">
+<svg viewBox="0 0 24 24"><path d="M4 6h13M8 12h12M8 18h12"/></svg>
+<span id="position"></span>
+</button>
+<button id="previous" aria-label="Previous message">
+<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+<button id="next" aria-label="Next message">
+<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+</button>
+</nav>
+<dialog id="plan" aria-label="Thread outline" closedby="any"></dialog>
+<template id="plan-row">
+<a><span class="who"><b class="author"></b><time></time></span><span class="gist"></span></a>
+</template>
 <template id="message">
 <details class="message" open>
 <summary><b class="author"></b><time></time></summary>
-<div class="body"></div>
+<div class="body"><a class="parent"></a></div>
 </details>
 </template>
 <template id="file">
