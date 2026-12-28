@@ -2,6 +2,7 @@ import { firstWords, splitBlocks } from "./blocks.js";
 import { highlightHunk } from "./highlight.js";
 import { parseThread, quotedPath } from "./thread.js";
 
+const LORE_HOSTS = ["lore.kernel.org", "patch.msgid.link", "msgid.link"];
 const LINE_CLASS = { "+": "add", "-": "del" };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
@@ -74,6 +75,9 @@ function trailerNodes(value) {
     const element = document.createElement("a");
     element.href = protocol + address;
     element.textContent = address;
+    if (LORE_HOSTS.includes(element.hostname)) {
+      element.hash = element.hash.replace(/^#?/, "lore-reader:");
+    }
     return [element, rest];
   }
   return [value.replace(/^"?([^"<]+?)"? <\S+@\S+>/, "$1")];
@@ -161,6 +165,10 @@ const thread = new URLSearchParams(location.search).get("thread");
 document.getElementById("lore").href = thread;
 
 const { [thread]: mbox } = await browser.storage.local.get(thread);
+if (!mbox) {
+  location.replace(`${thread}#lore-reader:${location.hash.slice(1)}`);
+  await new Promise(() => {});
+}
 const stream = new Blob([mbox]).stream().pipeThrough(new DecompressionStream("gzip"));
 const messages = await parseThread(await new Response(stream).bytes());
 for (const message of messages) {
