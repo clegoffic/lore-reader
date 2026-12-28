@@ -52,6 +52,21 @@ From: t@example.org
   assert.equal(texts[0].trim(), "From here\n>From there\n> From a quote");
 });
 
+test("orders the messages by date", async () => {
+  const mail = (subject, time) => `From mboxrd@z Thu Jan  1 00:00:00 1970
+Date: Tue, 22 Dec 2026 ${time} +0100
+Subject: ${subject}
+
+`;
+  const messages = await parseThread(
+    latin1(mail("[PATCH 1/1]", "09:12:01") + mail("[PATCH 0/1]", "09:12:00")),
+  );
+  assert.deepEqual(
+    messages.map(({ subject }) => subject),
+    ["[PATCH 0/1]", "[PATCH 1/1]"],
+  );
+});
+
 test("uses the date of reception when the date is unreadable", async () => {
   const [{ date }] = await parseThread(
     latin1(`From mboxrd@z Thu Jan  1 00:00:00 1970

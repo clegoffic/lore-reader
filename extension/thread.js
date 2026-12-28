@@ -51,6 +51,7 @@ async function parseMessage(mail) {
   };
 }
 
-export function parseThread(mbox) {
-  return Promise.all(splitMbox(mbox).map(parseMessage));
+export async function parseThread(mbox) {
+  const messages = await Promise.all(splitMbox(mbox).map(parseMessage));
+  return messages.sort((a, b) => a.date - b.date);
 }
