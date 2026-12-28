@@ -67,6 +67,41 @@ Subject: ${subject}
   );
 });
 
+test("puts each reply under its parent", async () => {
+  const mail = (id, time, ancestors) => `From mboxrd@z Thu Jan  1 00:00:00 1970
+Message-ID: <${id}>
+Date: Tue, 22 Dec 2026 ${time} +0100
+References: ${ancestors.map((name) => `<${name}>`).join(" ")}
+
+`;
+  const messages = await parseThread(
+    latin1(
+      [
+        mail("root", "09:00:00", []),
+        mail("first", "10:00:00", ["root"]),
+        mail("second", "11:00:00", ["root"]),
+        mail("second", "11:00:00", ["root"]),
+        mail("answer", "12:00:00", ["root", "first"]),
+        mail("orphan", "13:00:00", ["root", "first", "missing"]),
+        mail("loop-a", "14:00:00", ["loop-b"]),
+        mail("loop-b", "15:00:00", ["loop-a"]),
+      ].join(""),
+    ),
+  );
+  assert.deepEqual(
+    messages.map(({ id, depth }) => [id, depth]),
+    [
+      ["<root>", 0],
+      ["<first>", 1],
+      ["<answer>", 2],
+      ["<orphan>", 2],
+      ["<second>", 1],
+      ["<loop-b>", 0],
+      ["<loop-a>", 1],
+    ],
+  );
+});
+
 test("uses the date of reception when the date is unreadable", async () => {
   const [{ date }] = await parseThread(
     latin1(`From mboxrd@z Thu Jan  1 00:00:00 1970
@@ -134,6 +169,7 @@ Content-Type: multipart/mixed; boundary=b
 
 ${"--b\n\n".repeat(10001)}--b--
 `;
-  const [{ texts }] = await parseThread(latin1(mail));
+  const [{ id, texts }] = await parseThread(latin1(mail));
+  assert.equal(id, "<a@example.org>");
   assert.match(texts[0], /^Message-ID/);
 });

@@ -37,10 +37,15 @@ async function parseMessage(mail) {
   try {
     email = await PostalMime.parse(mail);
   } catch {
-    email = { headers: [], attachments: [], text: await mail.text() };
+    const text = await mail.text();
+    const messageId = text.match(/^message-id:\s*(<[^<>\s]+>)/im)?.[1];
+    email = { messageId, headers: [], attachments: [], text };
   }
-  const { from, subject, text, html, attachments } = email;
+  const { messageId, inReplyTo, references, from, subject, text, html, attachments } = email;
+  const ancestors = `${references ?? ""} ${inReplyTo ?? ""}`.match(/<[^<>\s]+>/g) ?? [];
   return {
+    id: messageId ?? crypto.randomUUID(),
+    ancestors,
     author: from?.name || from?.address || "?",
     date: sentDate(email),
     subject: subject ?? "",
@@ -51,7 +56,26 @@ async function parseMessage(mail) {
   };
 }
 
+function descendsFrom(message, ancestor) {
+  for (let m = message; m; m = m.parent) if (m === ancestor) return true;
+  return false;
+}
+
+function orderByReplies(messages) {
+  const byId = new Map(messages.map((message) => [message.id, message]));
+  const byDate = [...byId.values()].sort((a, b) => a.date - b.date);
+  for (const message of byDate) {
+    message.parent = message.ancestors
+      .map((id) => byId.get(id))
+      .findLast((ancestor) => ancestor && !descendsFrom(ancestor, message));
+  }
+  const repliesTo = (parent, depth) =>
+    byDate
+      .filter((message) => message.parent === parent)
+      .flatMap((message) => [Object.assign(message, { depth }), ...repliesTo(message, depth + 1)]);
+  return repliesTo(undefined, 0);
+}
+
 export async function parseThread(mbox) {
-  const messages = await Promise.all(splitMbox(mbox).map(parseMessage));
-  return messages.sort((a, b) => a.date - b.date);
+  return orderByReplies(await Promise.all(splitMbox(mbox).map(parseMessage)));
 }
