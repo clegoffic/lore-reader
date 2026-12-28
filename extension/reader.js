@@ -186,14 +186,19 @@ plan.append(...rows);
 
 const previous = document.getElementById("previous");
 const next = document.getElementById("next");
-let current = 0;
+const wide = matchMedia("(min-width: 1180px)");
+let current;
 
 function showPosition() {
   const top = document.querySelector(".message > summary").offsetHeight;
-  current = Math.max(
+  const shown = Math.max(
     0,
     elements.findLastIndex((element) => element.getBoundingClientRect().top <= top),
   );
+  if (shown === current) return;
+  current = shown;
+  rows.forEach((row, i) => row.toggleAttribute("aria-current", i === current));
+  if (wide.matches) rows[current].scrollIntoView({ block: "nearest" });
   document.getElementById("position").textContent = `${current + 1}/${messages.length}`;
   previous.disabled = current === 0;
   next.disabled = current === messages.length - 1;
@@ -210,13 +215,13 @@ function showLinked() {
 }
 
 document.getElementById("open-plan").addEventListener("click", () => {
-  rows.forEach((row, i) => row.toggleAttribute("aria-current", i === current));
   plan.showModal();
   rows[current].scrollIntoView({ block: "center" });
 });
 plan.addEventListener("click", ({ target }) => {
   if (target.closest("a")) plan.close();
 });
+wide.addEventListener("change", () => plan.close());
 previous.addEventListener("click", () => show(elements[current - 1]));
 next.addEventListener("click", () => show(elements[current + 1]));
 addEventListener("scroll", showPosition, { passive: true });

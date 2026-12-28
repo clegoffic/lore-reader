@@ -25,7 +25,7 @@
 }
 
 body {
-  max-width: 100ch;
+  max-width: calc(var(--size) * 56);
   margin: 0 auto;
   background: var(--bg);
   color: var(--ink);
@@ -113,7 +113,7 @@ svg {
 dialog {
   box-sizing: border-box;
   width: 100%;
-  max-width: 100ch;
+  max-width: calc(var(--size) * 56);
   max-height: 78dvh;
   margin: auto auto 0;
   padding: 0 0 8px;
@@ -155,7 +155,7 @@ select {
 
 dialog a {
   display: block;
-  padding: 6px 16px 6px calc(16px + 16px * var(--depth));
+  padding: 6px 16px 6px calc(16px + var(--indent, 16px) * var(--depth));
   color: inherit;
   text-decoration: none;
 }
@@ -234,6 +234,12 @@ hr {
 .signature {
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.prose,
+.signature,
+dl {
+  max-width: 65ch;
 }
 
 .signature {
@@ -393,4 +399,61 @@ dd > code {
 summary,
 dialog a {
   outline-offset: -2px;
+}
+
+@media (pointer: fine) {
+  summary,
+  label,
+  .parent {
+    min-height: 28px;
+  }
+
+  .parent {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1180px) {
+  :root {
+    --sidebar: 320px;
+    padding-left: var(--sidebar);
+  }
+
+  dialog {
+    --indent: 10px;
+    position: fixed;
+    inset: 0 auto 49px 0;
+    display: block;
+    width: var(--sidebar);
+    height: auto;
+    max-height: none;
+    margin: 0;
+    overflow-y: auto;
+    scroll-padding-top: 48px;
+  }
+
+  dialog,
+  nav {
+    border-right: 1px solid var(--line);
+  }
+
+  nav {
+    position: fixed;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--sidebar);
+  }
+
+  #open-plan {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #open-plan > svg {
+    display: none;
+  }
+
+  #position {
+    visibility: visible;
+  }
 }
