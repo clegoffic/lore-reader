@@ -199,6 +199,10 @@ dialog a[aria-current] {
   border-top: 1px solid var(--line);
 }
 
+.message:last-child {
+  min-height: 100dvh;
+}
+
 .message > summary {
   position: sticky;
   top: 0;
