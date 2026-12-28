@@ -1,4 +1,7 @@
+import { splitBlocks } from "./blocks.js";
 import { parseThread } from "./thread.js";
+
+const LINE_CLASS = { "+": "add", "-": "del" };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
@@ -8,11 +11,54 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 });
 
+function fromTemplate(id) {
+  return document.getElementById(id).content.firstElementChild.cloneNode(true);
+}
+
+function hunkElement({ header, lines }) {
+  const element = fromTemplate("hunk");
+  element.querySelector("summary").textContent = header;
+  element.querySelector(".lines").append(
+    ...lines.map((line) => {
+      const row = document.createElement("div");
+      row.className = LINE_CLASS[line[0]] ?? "";
+      row.textContent = line.slice(1);
+      return row;
+    }),
+  );
+  return element;
+}
+
+function fileElement({ path, hunks }) {
+  const element = fromTemplate("file");
+  const signs = hunks.flatMap(({ lines }) => lines.map((line) => line[0]));
+  element.querySelector(".path").textContent = path;
+  element.querySelector(".added").textContent = `+${signs.filter((sign) => sign === "+").length}`;
+  element.querySelector(".removed").textContent = `−${signs.filter((sign) => sign === "-").length}`;
+  element.append(...hunks.map(hunkElement));
+  return element;
+}
+
+function blockElement(block) {
+  if (block.type === "file") return fileElement(block);
+  if (block.type === "separator") return document.createElement("hr");
+  if (block.type === "quote") {
+    const element = document.createElement("blockquote");
+    element.append(...block.blocks.map(blockElement));
+    return element;
+  }
+  const element = document.createElement(block.type === "code" ? "pre" : "p");
+  element.className = block.type;
+  element.textContent = block.text ?? block.lines.join("\n");
+  return element;
+}
+
 function messageElement({ author, date, texts }) {
-  const element = document.getElementById("message").content.cloneNode(true);
+  const blocks = texts.flatMap((text) => splitBlocks(text.split("\n")));
+  const element = fromTemplate("message");
   element.querySelector(".author").textContent = author;
   element.querySelector("time").textContent = dateFormat.format(date);
-  element.querySelector(".body").textContent = texts.join("\n\n");
+  element.querySelector(".body").append(...blocks.map(blockElement));
   return element;
 }
 

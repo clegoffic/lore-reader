@@ -14,9 +14,20 @@
 </header>
 <main id="messages"></main>
 <template id="message">
-<details open>
+<details class="message" open>
 <summary><b class="author"></b><time></time></summary>
-<pre class="body"></pre>
+<div class="body"></div>
+</details>
+</template>
+<template id="file">
+<details class="file" open>
+<summary><b class="path"></b><span class="added"></span><span class="removed"></span></summary>
+</details>
+</template>
+<template id="hunk">
+<details class="hunk" open>
+<summary></summary>
+<div class="scroll"><div class="lines"></div></div>
 </details>
 </template>
 </body>

@@ -5,6 +5,10 @@
   --muted: light-dark(#55625f, #a3b3ae);
   --line: light-dark(#d9dfdc, #2d3a37);
   --link: light-dark(#0b5f66, #83d3d6);
+  --add: light-dark(#e6f6e9, #12302a);
+  --add-ink: light-dark(#0d4a24, #b9f0cb);
+  --del: light-dark(#fdeae5, #3d201b);
+  --del-ink: light-dark(#8a2412, #ffcbbd);
 }
 
 body {
@@ -30,24 +34,18 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-details {
-  border-top: 1px solid var(--line);
-}
-
 summary {
-  position: sticky;
-  top: 0;
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  background: var(--bg);
   cursor: pointer;
 }
 
 summary::before {
   content: "";
+  flex: none;
   width: 9px;
   height: 9px;
   background: var(--muted);
@@ -58,6 +56,17 @@ summary::before {
   rotate: 90deg;
 }
 
+.message {
+  border-top: 1px solid var(--line);
+}
+
+.message > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
 time {
   margin-left: auto;
   color: var(--muted);
@@ -66,9 +75,109 @@ time {
 }
 
 .body {
-  margin: 0;
   padding: 0 16px 22px;
-  overflow-x: auto;
-  font-size: 13px;
+}
+
+p,
+pre,
+blockquote,
+hr {
+  margin: 0 0 14px;
+}
+
+.prose,
+.signature {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+blockquote {
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.code,
+.hunk {
+  font: 13px/1.55 ui-monospace, monospace;
   tab-size: 8;
+}
+
+.code,
+.scroll {
+  overflow-x: auto;
+}
+
+.file {
+  margin: 0 -16px;
+  font-size: 14px;
+}
+
+.path {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.added {
+  color: var(--add-ink);
+}
+
+.removed {
+  color: var(--del-ink);
+}
+
+.hunk > summary {
+  color: var(--muted);
+}
+
+.lines {
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+}
+
+.lines > div {
+  position: relative;
+  min-height: 1lh;
+  padding: 0 16px 0 24px;
+}
+
+.add {
+  background: var(--add);
+}
+
+.del {
+  background: var(--del);
+}
+
+.add::before,
+.del::before {
+  position: absolute;
+  left: 8px;
+  font-weight: 600;
+}
+
+.add::before {
+  content: "+";
+  color: var(--add-ink);
+}
+
+.del::before {
+  content: "−";
+  color: var(--del-ink);
 }
