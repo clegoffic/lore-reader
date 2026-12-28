@@ -11,6 +11,7 @@
     },
     "gecko_android": {}
   },
+  "permissions": ["storage"],
   "background": { "scripts": ["background.js"] },
   "content_scripts": [
     { "matches": ["https://lore.kernel.org/*"], "js": ["lore.js"] }

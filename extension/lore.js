@@ -1,4 +1,19 @@
 const mbox = document.querySelector('a[href$="t.mbox.gz"]');
+const KEPT_THREADS = 50;
+
+async function openReader() {
+  const response = await fetch(mbox.href);
+  const type = response.headers.get("content-type");
+  if (type !== "application/gzip") {
+    throw new Error(`unexpected answer from lore (${response.status}, ${type})`);
+  }
+  const thread = new URL(".", mbox.href).href;
+  const { recent = [] } = await browser.storage.local.get("recent");
+  const threads = [thread, ...recent.filter((other) => other !== thread)];
+  await browser.storage.local.remove(threads.splice(KEPT_THREADS));
+  await browser.storage.local.set({ [thread]: await response.arrayBuffer(), recent: threads });
+  await browser.runtime.sendMessage({ thread });
+}
 
 if (mbox) {
   const button = document.createElement("button");
