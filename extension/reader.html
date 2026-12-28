@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lore reader</title>
+<link rel="stylesheet" href="reader.css">
 <script type="module" src="reader.js"></script>
 </head>
 <body>
+<header>
 <a id="lore">View on lore</a>
-<pre id="mbox"></pre>
+<h1 id="subject"></h1>
+</header>
+<main id="messages"></main>
+<template id="message">
+<details open>
+<summary><b class="author"></b><time></time></summary>
+<pre class="body"></pre>
+</details>
+</template>
 </body>
 </html>

@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #111716);
+  --ink: light-dark(#15201f, #e6ece9);
+  --muted: light-dark(#55625f, #a3b3ae);
+  --line: light-dark(#d9dfdc, #2d3a37);
+  --link: light-dark(#0b5f66, #83d3d6);
+}
+
+body {
+  max-width: 100ch;
+  margin: 0 auto;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, sans-serif;
+}
+
+a {
+  color: var(--link);
+}
+
+header {
+  padding: 16px;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: 19px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+details {
+  border-top: 1px solid var(--line);
+}
+
+summary {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+summary::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--muted);
+  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+}
+
+[open] > summary::before {
+  rotate: 90deg;
+}
+
+time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.body {
+  margin: 0;
+  padding: 0 16px 22px;
+  overflow-x: auto;
+  font-size: 13px;
+  tab-size: 8;
+}
