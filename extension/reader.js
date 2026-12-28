@@ -214,7 +214,9 @@ document.getElementById("open-plan").addEventListener("click", () => {
   plan.showModal();
   rows[current].scrollIntoView({ block: "center" });
 });
-plan.addEventListener("click", () => plan.close());
+plan.addEventListener("click", ({ target }) => {
+  if (target.closest("a")) plan.close();
+});
 previous.addEventListener("click", () => show(elements[current - 1]));
 next.addEventListener("click", () => show(elements[current + 1]));
 addEventListener("scroll", showPosition, { passive: true });

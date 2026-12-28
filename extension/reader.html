@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lore reader</title>
 <link rel="stylesheet" href="reader.css">
+<script type="module" src="settings.js"></script>
 <script type="module" src="reader.js"></script>
 </head>
 <body>
@@ -25,7 +26,22 @@
 <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
 </button>
 </nav>
-<dialog id="plan" aria-label="Thread outline" closedby="any"></dialog>
+<dialog id="plan" aria-label="Thread outline" closedby="any">
+<details class="display">
+<summary>Display</summary>
+<form id="settings">
+<label>Text size <input name="size" type="range" min="13" max="22" value="16"></label>
+<label>Theme
+<select name="theme">
+<option value="auto">Automatic</option>
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+</select>
+</label>
+<label>Wrap long code lines <input name="wrap" type="checkbox"></label>
+</form>
+</details>
+</dialog>
 <template id="tools">
 <details class="tools">
 <summary></summary>

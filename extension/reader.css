@@ -1,5 +1,6 @@
 :root {
   color-scheme: light dark;
+  --size: 16px;
   --bg: light-dark(#ffffff, #111716);
   --ink: light-dark(#15201f, #e6ece9);
   --muted: light-dark(#55625f, #a3b3ae);
@@ -13,6 +14,14 @@
   --keyword: light-dark(#0a4c9e, #8fbcff);
   --string: light-dark(#7a4700, #e8bd6a);
   --directive: light-dark(#7a2a8c, #dcaaf0);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
@@ -107,10 +116,41 @@ dialog {
   max-width: 100ch;
   max-height: 78dvh;
   margin: auto auto 0;
-  padding: 8px 0;
+  padding: 0 0 8px;
   border: 0;
   background: var(--bg);
   color: var(--ink);
+}
+
+.display {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 0 16px 0 33px;
+}
+
+input,
+select {
+  accent-color: var(--link);
+  font: inherit;
+}
+
+[type="range"] {
+  width: 130px;
+}
+
+[type="checkbox"] {
+  width: 22px;
+  height: 22px;
 }
 
 dialog a {
@@ -175,6 +215,7 @@ time {
 
 .body {
   padding: 0 16px 22px;
+  font-size: var(--size);
 }
 
 p,
@@ -193,7 +234,7 @@ hr {
 
 .signature {
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(var(--size) - 2px);
 }
 
 hr {
@@ -213,7 +254,7 @@ blockquote > :last-child {
 
 .code,
 .hunk {
-  font: 13px/1.55 ui-monospace, monospace;
+  font: calc(var(--size) - 3px) / 1.55 ui-monospace, monospace;
   tab-size: 8;
 }
 
@@ -232,7 +273,7 @@ dl {
   display: grid;
   grid-template-columns: fit-content(8em) minmax(0, 1fr);
   gap: 0 12px;
-  font-size: 14px;
+  font-size: calc(var(--size) - 2px);
   line-height: 1.5;
 }
 
@@ -254,7 +295,7 @@ dd > a {
 }
 
 dd > code {
-  font: 13px ui-monospace, monospace;
+  font: calc(var(--size) - 3px) ui-monospace, monospace;
 }
 
 .tools > summary {
@@ -337,4 +378,15 @@ dd > code {
 
 .directive {
   color: var(--directive);
+}
+
+:root[data-wrap] :is(.code, .lines) {
+  width: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+summary,
+dialog a {
+  outline-offset: -2px;
 }
