@@ -224,6 +224,16 @@ plan.addEventListener("click", ({ target }) => {
 wide.addEventListener("change", () => plan.close());
 previous.addEventListener("click", () => show(elements[current - 1]));
 next.addEventListener("click", () => show(elements[current + 1]));
+addEventListener("keydown", ({ key, target, ctrlKey, altKey, metaKey }) => {
+  if (ctrlKey || altKey || metaKey || plan.open || target.closest("select")) return;
+  if (key === "j") next.click();
+  if (key === "k") previous.click();
+  if (key === "p") elements[current].querySelector(".parent")?.click();
+  if (key === "o") {
+    elements[current].open = !elements[current].open;
+    elements[current].scrollIntoView();
+  }
+});
 addEventListener("scroll", showPosition, { passive: true });
 addEventListener("hashchange", showLinked);
 addEventListener("click", ({ target }) => {

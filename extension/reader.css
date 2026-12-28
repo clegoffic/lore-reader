@@ -164,6 +164,10 @@ dialog a[aria-current] {
   background: var(--current);
 }
 
+.keys {
+  display: none;
+}
+
 .who {
   display: flex;
   align-items: baseline;
@@ -455,5 +459,12 @@ dialog a {
 
   #position {
     visibility: visible;
+  }
+
+  .keys {
+    display: block;
+    padding: 0 16px 0 33px;
+    color: var(--muted);
+    font-size: 14px;
   }
 }
